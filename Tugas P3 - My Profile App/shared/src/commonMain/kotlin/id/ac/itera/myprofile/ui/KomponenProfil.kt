@@ -91,7 +91,7 @@ fun InfoItem(ikon: ImageVector, label: String, nilai: String) {
             Icon(ikon, contentDescription = label, tint = MaterialTheme.colorScheme.primary)
         }
         Column(modifier = Modifier.padding(start = 14.dp)) {
-            Text(label, fontSize = 12.sp, color = Color.Gray)
+            Text(label, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(nilai, fontSize = 15.sp, fontWeight = FontWeight.Medium)
         }
     }
@@ -103,7 +103,7 @@ fun ProfileCard(judul: String, isi: @Composable ColumnScope.() -> Unit) {
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(

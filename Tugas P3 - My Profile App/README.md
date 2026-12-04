@@ -1,6 +1,6 @@
 # My Profile App
 
-Tugas praktikum Minggu 3 mata kuliah IF25-22017 Pengembangan Aplikasi Mobile (ITERA)
+Tugas praktikum Minggu 3 dan Minggu 4 mata kuliah IF25-22017 Pengembangan Aplikasi Mobile (ITERA)
 Refin Agus Saaputra, 124140126
 
 Aplikasi profil sederhana dengan Kotlin Multiplatform dan Compose Multiplatform. Satu kode UI di `shared/commonMain` dipakai untuk Android dan Desktop.
@@ -12,6 +12,22 @@ Aplikasi profil sederhana dengan Kotlin Multiplatform dan Compose Multiplatform.
 | <img src="docs/screenshots/1-profil.png" width="260"> | <img src="docs/screenshots/2-minat-terbuka.png" width="260"> |
 
 Tangkapan layar di atas diambil dari target Desktop dengan ukuran jendela 412 x 915.
+
+## Pengembangan Minggu 4: State dan MVVM
+
+| Profil (mode terang) | Edit dengan isian salah | Edit dengan isian benar |
+|---|---|---|
+| <img src="docs/screenshots/3-profil-terang.png" width="240"> | <img src="docs/screenshots/4-edit-galat.png" width="240"> | <img src="docs/screenshots/5-edit-valid.png" width="240"> |
+
+| Setelah disimpan | Mode gelap |
+|---|---|
+| <img src="docs/screenshots/6-setelah-simpan.png" width="240"> | <img src="docs/screenshots/7-mode-gelap.png" width="240"> |
+
+- **ProfileUiState** menyimpan profil yang tampil, draft yang sedang diedit, status sedangEdit, modeGelap, dan 	ampilkanMinat. Pesan galat dan isaSimpan dihitung lewat get(), tidak disimpan
+- **ProfileViewModel** memegang MutableStateFlow yang private dan membuka StateFlow publik. Semua perubahan memakai update { it.copy(...) }
+- **Edit profil dengan state hoisting**: KolomProfil dan LayarEditProfil tidak punya emember. Nilai turun dari state.draft, perubahan naik lewat onNilaiBerubah ke fungsi ViewModel
+- **Validasi**: nama minimal 3 huruf dan email harus punya @ dan domain. Tombol Simpan baru aktif kalau isian valid dan ada perubahan. Batal membuang draft
+- **Dark mode** disimpan di ViewModel sebagai modeGelap, jadi tidak hilang saat layar diputar. Perpindahan warnanya halus karena setiap warna tema dianimasikan dengan nimateColorAsState selama 500 ms (bonus)
 
 ## Fitur
 
@@ -36,10 +52,13 @@ Komponen yang dipakai: `Column`, `Row`, `Box`, `Card`, `Text`, `Button`, `Icon`,
 
 ```
 shared/src/commonMain/kotlin/id/ac/itera/myprofile/
-  App.kt                  tema warna dan titik masuk UI
+  App.kt                  tema terang dan gelap, animasi warna, titik masuk UI
   model/Profil.kt         data class Profil dan data profil
   ui/KomponenProfil.kt    composable yang bisa dipakai ulang
   ui/LayarProfil.kt       susunan halaman profil
+  ui/LayarEditProfil.kt   form edit profil dan KolomProfil tanpa state
+  ui/ProfileUiState.kt    data class state layar
+  ui/ProfileViewModel.kt  ViewModel dengan StateFlow
 androidApp/               MainActivity untuk Android
 desktopApp/               main() untuk Desktop
 ```
