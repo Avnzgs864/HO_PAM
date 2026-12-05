@@ -4,20 +4,24 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.ktor.client.HttpClient
+import io.ktor.client.call.body
+import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.get
-import io.ktor.client.call.body
 import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-// Hands-on 1: Ktor Client Dasar & GET Request
-// Endpoint yang dipakai di seluruh hands-on Pertemuan 6:
-// https://jsonplaceholder.typicode.com/users (fake REST API gratis untuk belajar,
-// mengembalikan array JSON berisi data user).
+const val USERS_URL = "https://jsonplaceholder.typicode.com/users"
 
 @Serializable
 data class RemoteUser(
@@ -26,27 +30,33 @@ data class RemoteUser(
     val email: String
 )
 
-// TODO 1: Buat HttpClient dengan ContentNegotiation + json() supaya Ktor bisa
-//         otomatis decode response JSON menjadi objek Kotlin.
-//         val client = HttpClient {
-//             install(ContentNegotiation) {
-//                 json(Json { ignoreUnknownKeys = true })
-//             }
-//         }
-val client: HttpClient = TODO("Buat HttpClient dengan plugin ContentNegotiation + json()")
-
-// TODO 2: Lakukan GET request ke "https://jsonplaceholder.typicode.com/users"
-//         dan decode response body-nya menjadi List<RemoteUser>.
-suspend fun fetchUsers(): List<RemoteUser> {
-    // Kode kamu di sini...
-    // return client.get("https://jsonplaceholder.typicode.com/users").body()
-    TODO("Panggil client.get(...) lalu .body<List<RemoteUser>>()")
+val client: HttpClient = HttpClient {
+    install(ContentNegotiation) {
+        json(Json { ignoreUnknownKeys = true })
+    }
+    install(HttpTimeout) {
+        requestTimeoutMillis = 10_000
+    }
+    expectSuccess = true
 }
+
+suspend fun fetchUsers(): List<RemoteUser> = client.get(USERS_URL).body()
 
 @Composable
 fun Handson1Screen() {
+    var hasil by remember { mutableStateOf("Mengambil data dari $USERS_URL") }
+    LaunchedEffect(Unit) {
+        hasil = try {
+            val users = fetchUsers()
+            "Berhasil mengambil ${users.size} user\n" + users.take(3).joinToString("\n") { "${it.id}. ${it.name} (${it.email})" }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            "Gagal: ${pesanUntuk(e)}"
+        }
+    }
     Column(modifier = Modifier.padding(16.dp)) {
         Text("Hands-on 1: Ktor Client Dasar & GET Request")
-        Text("Lengkapi TODO di Handson1KtorClient.kt, lalu lihat Solusi 1 untuk contoh pemanggilan fetchUsers() dari Composable.")
+        Text(hasil, modifier = Modifier.padding(top = 8.dp))
     }
 }
