@@ -1,3 +1,4 @@
+import java.util.Properties
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
@@ -33,7 +34,6 @@ kotlin {
 
     sourceSets {
         val desktopMain by getting
-        val iosMain by getting
 
         androidMain.dependencies {
             implementation(compose.preview)
@@ -76,6 +76,13 @@ android {
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1
         versionName = "1.0"
+        val lokal = Properties().apply {
+            rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+        }
+        buildConfigField("String", "GEMINI_API_KEY", "\"${lokal.getProperty("GEMINI_API_KEY") ?: ""}\"")
+    }
+    buildFeatures {
+        buildConfig = true
     }
     sourceSets["main"].apply {
         manifest.srcFile("src/androidMain/AndroidManifest.xml")

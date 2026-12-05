@@ -13,23 +13,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.itera.pam.p10.MockAiRepository
+import com.itera.pam.p10.pilihRepository
 import kotlinx.coroutines.launch
 
-// Hands-on 2: Prompt Engineering — System Instruction
-// Tugas: lengkapi buildPrompt() agar menambahkan instruksi "system" di depan
-// pertanyaan pengguna, supaya gaya jawaban AI konsisten.
+const val SYSTEM_INSTRUCTION =
+    "Kamu adalah asisten belajar mahasiswa ITERA. Jawab dalam Bahasa Indonesia yang santai tapi sopan, maksimal 2 kalimat, tanpa markdown."
 
-fun buildPrompt(userInput: String): String {
-    // TODO 1: Buat systemInstruction, misalnya:
-    //   "Kamu adalah asisten yang menjawab singkat, maksimal 2 kalimat, dalam Bahasa Indonesia."
-    // TODO 2: Gabungkan systemInstruction + userInput jadi satu prompt lengkap
-    //         (mis. dipisah baris kosong), lalu return hasilnya.
-
-    return userInput // TODO: masih mengembalikan input mentah, belum ada instruksi sistem
-}
-
-private val mockRepository = MockAiRepository()
+fun buildPrompt(userInput: String): String = "$SYSTEM_INSTRUCTION\n\nPertanyaan: ${userInput.trim()}"
 
 @Composable
 fun Handson2Screen() {
@@ -37,14 +27,16 @@ fun Handson2Screen() {
     var promptPreview by remember { mutableStateOf("") }
     var answer by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
+    val repository = remember { pilihRepository() }
 
     Column(modifier = Modifier.padding(16.dp)) {
         Text("Hands-on 2: Prompt Engineering")
         OutlinedTextField(value = input, onValueChange = { input = it }, label = { Text("Pertanyaan") })
         Button(onClick = {
             promptPreview = buildPrompt(input)
+            answer = "(menunggu jawaban)"
             scope.launch {
-                answer = mockRepository.ask(promptPreview).getOrElse { "Error: ${it.message}" }
+                answer = repository.ask(promptPreview).getOrElse { "Error: ${it.message}" }
             }
         }) {
             Text("Kirim (dengan System Instruction)")
@@ -52,7 +44,7 @@ fun Handson2Screen() {
 
         Text("Prompt yang dikirim ke AI:")
         Text(promptPreview.ifBlank { "(belum dikirim)" })
-        Text("Jawaban AI (mock):")
+        Text("Jawaban AI:")
         Text(answer.ifBlank { "(belum ada jawaban)" })
     }
 }

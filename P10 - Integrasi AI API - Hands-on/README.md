@@ -19,11 +19,11 @@ Proyek Kotlin Multiplatform (KMP) + Compose Multiplatform untuk 3 latihan prakti
    - **Desktop** — `./gradlew :composeApp:run` (paling cepat untuk coba-coba).
    - **iOS** *(Mac + Xcode)* — folder `iosApp/` tidak disertakan; buat proyek baru via [kmp.jetbrains.com](https://kmp.jetbrains.com) lalu salin isi `composeApp/src/` dari sini.
 3. Semua latihan **berjalan tanpa API key** karena secara default memakai `MockAiRepository` (jawaban simulasi setelah delay 1 detik) — cocok untuk dicoba langsung di kelas.
-4. Untuk mencoba jawaban AI **sungguhan** (khususnya Latihan 1):
-   - Buka https://aistudio.google.com/apikey, login dengan akun Google, klik "Create API key" (gratis).
-   - Buka `composeApp/src/commonMain/kotlin/com/itera/pam/p10/ApiConfig.kt`, ganti `"YOUR_API_KEY_HERE"` dengan key tsb.
-   - **Jangan commit key asli ke Git** — folder ini memang tidak dirancang untuk produksi; lihat komentar di `ApiConfig.kt` untuk cara yang benar di aplikasi sungguhan.
-5. Menu di `App.kt` menggunakan state sederhana (bukan Navigation Component) untuk berpindah antar Latihan 1-3 dan Solusi 1-3.
+4. Untuk mencoba jawaban AI **sungguhan**:
+   - Buka https://aistudio.google.com/apikey, login dengan akun Google, klik "Create API key".
+   - Tambahkan baris `GEMINI_API_KEY` (diikuti tanda sama dengan dan kuncinya) ke `local.properties` di folder proyek ini. Berkas itu sudah ada di `.gitignore`.
+   - Android membaca kunci lewat `BuildConfig`, desktop membaca dari variabel lingkungan atau `local.properties`. Selama kunci kosong, latihan 2 dan 3 otomatis memakai `MockAiRepository`.
+5. Menu di `App.kt` menggunakan state sederhana (bukan Navigation Component) untuk berpindah antar Latihan 1-3.
 
 ## Daftar Latihan
 
@@ -47,7 +47,7 @@ Bangun UI chat: input teks, tombol kirim, daftar bubble pesan (`isUser`/`text`) 
 
 | Error | Penyebab | Solusi |
 |---|---|---|
-| Jawaban selalu "Error: ..." di Latihan 1/Solusi 1 | `GEMINI_API_KEY` masih `"YOUR_API_KEY_HERE"` (placeholder) | Isi API key asli dari https://aistudio.google.com/apikey di `ApiConfig.kt` |
+| Jawaban selalu "Error: ..." di Latihan 1/Solusi 1 | Kunci di `local.properties` belum diisi | Isi API key asli dari https://aistudio.google.com/apikey di `local.properties` |
 | HTTP 400 Bad Request | Request body tidak sesuai format Gemini (mis. salah struktur JSON) | Cocokkan struktur `GeminiRequest`/`GeminiContent`/`GeminiPart` dengan dokumentasi Gemini API |
 | HTTP 403 / API key invalid | Key salah ketik, sudah dihapus, atau kena rate limit | Generate key baru di aistudio.google.com, cek kuota gratis harian |
 | `candidates` kosong / jawaban null | Prompt terkena safety filter Gemini, atau ada di region yang dibatasi | Ini situasi valid, bukan bug — pastikan `ask()` mengembalikan `Result.failure` dengan pesan yang jelas, bukan crash |
