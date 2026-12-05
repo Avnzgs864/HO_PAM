@@ -19,7 +19,10 @@ Belum ada slide untuk pertemuan ini, jadi materi & latihan di sini diturunkan la
 2. Untuk melihat layar instruksional (opsional): jalankan seperti biasa — **Android** (configuration `composeApp`) atau **Desktop** (`./gradlew :composeApp:run`).
 3. Untuk mengerjakan latihan sungguhannya: buka file test di `composeApp/src/commonTest/kotlin/com/itera/pam/p11/latihan/`, lengkapi bagian `TODO`.
 4. Jalankan test lewat IDE (klik ikon ▶️ di sebelah nama class/fungsi test) atau dari terminal: `./gradlew :composeApp:desktopTest` (menjalankan test commonTest lewat target desktop/JVM — paling cepat, tidak perlu emulator).
-5. Bandingkan dengan versi lengkap di `composeApp/src/commonTest/kotlin/com/itera/pam/p11/solusi/` jika stuck.
+5. Untuk mengukur coverage: `./gradlew :composeApp:koverLog` (angka di terminal) atau `./gradlew :composeApp:koverHtmlReport` (laporan di `composeApp/build/reports/kover/html/index.html`). Layar instruksional, `App.kt`, titik masuk platform, dan kode resource hasil generate tidak dihitung karena bukan logika yang diuji.
+6. Kotlin 2.1.0 di proyek ini belum mengenali JDK 25 bawaan Android Studio terbaru. Kalau Gradle gagal dengan pesan berisi angka versi Java saja (misalnya `25.0.4.1`), set Gradle JDK ke JDK 21 (`File > Settings > Build Tools > Gradle > Gradle JDK`).
+
+Hasil di laptop saya: 7 test lulus, coverage baris 100% (15 dari 15 baris logika), cabang 75%.
 
 ## Daftar Latihan
 

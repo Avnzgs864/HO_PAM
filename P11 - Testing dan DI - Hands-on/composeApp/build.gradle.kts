@@ -7,6 +7,7 @@ plugins {
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
+    alias(libs.plugins.kover)
 }
 
 kotlin {
@@ -99,6 +100,17 @@ compose.desktop {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "HandsOnP11"
             packageVersion = "1.0.0"
+        }
+    }
+}
+
+kover {
+    reports {
+        filters {
+            excludes {
+                classes("*.AppKt*", "*.MainKt*", "*.MainActivity*", "*.MainViewControllerKt*", "*.latihan.InstructionScreensKt*", "*ComposableSingletons*", "*.Screen")
+                packages("*.generated.resources")
+            }
         }
     }
 }
